@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useDecks } from "@/lib/hooks/useDecks"
 import { cn, deckColorMap } from "@/lib/utils"
 import type { DeckResponse } from "@/lib/api/decks"
@@ -21,13 +23,24 @@ function getDeckEmoji(title: string): string {
 }
 
 export default function StudyPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const preSelectedDeck = searchParams.get("deck")
+
   const { data: decks = [], isLoading } = useDecks()
+
+  // Se veio com ?deck= na URL, redireciona direto para a sessão
+  useEffect(() => {
+    if (preSelectedDeck) {
+      router.push(`/study/${preSelectedDeck}`)
+    }
+  }, [preSelectedDeck, router])
 
   const decksWithDue = decks.filter((d: DeckResponse) => d.due_count > 0)
   const decksUpToDate = decks.filter((d: DeckResponse) => d.due_count === 0)
   const totalDue = decks.reduce((sum: number, d: DeckResponse) => sum + d.due_count, 0)
 
-  if (isLoading) {
+  if (isLoading || preSelectedDeck) {
     return (
       <div className="max-w-2xl flex flex-col gap-4">
         {[1, 2, 3].map((i) => (
@@ -54,7 +67,6 @@ export default function StudyPage() {
   return (
     <div className="max-w-2xl flex flex-col gap-6">
 
-      {/* Header */}
       <div>
         <h2 className="text-lg font-medium text-[#1A1A1A]">Estudar agora</h2>
         <p className="text-sm text-[#AAAAAA] mt-1">
@@ -64,7 +76,6 @@ export default function StudyPage() {
         </p>
       </div>
 
-      {/* Decks com cards devidos */}
       {decksWithDue.length > 0 && (
         <div className="flex flex-col gap-3">
           <p className="text-xs font-medium text-[#AAAAAA] uppercase tracking-wider">Para revisar hoje</p>
@@ -94,7 +105,6 @@ export default function StudyPage() {
         </div>
       )}
 
-      {/* Decks em dia */}
       {decksUpToDate.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-xs font-medium text-[#AAAAAA] uppercase tracking-wider">Em dia ✓</p>

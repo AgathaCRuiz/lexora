@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { cn, deckColorMap } from "@/lib/utils"
-import { routes } from "@/config/site"
 import type { DeckResponse } from "@/lib/api/decks"
 
 interface DeckCardProps {
@@ -11,9 +10,9 @@ interface DeckCardProps {
 }
 
 const deckEmojis: Record<string, string> = {
-  english: "🇬🇧", português: "🇧🇷", espanhol: "🇪🇸",
-  code: "💻", math: "🔢", science: "🔬",
-  history: "📜", default: "📚",
+  english: "🇬🇧", português: "🇧🇷", espanhol: "🇪🇸", spanish: "🇪🇸",
+  code: "💻", python: "🐍", react: "⚛️", sql: "🗃️", dados: "📊",
+  math: "🔢", history: "📜", science: "🔬", default: "📚",
 }
 
 function getDeckEmoji(title: string): string {
@@ -25,12 +24,12 @@ function getDeckEmoji(title: string): string {
 }
 
 export function DeckCard({ deck, compact = false }: DeckCardProps) {
-  const colors = deckColorMap[deck.cover_color]
+  const colors = deckColorMap[deck.cover_color] ?? deckColorMap.purple
 
   if (compact) {
     return (
       <Link
-        href={routes.decks + "/" + deck.id}
+        href={`/decks/${deck.id}`}
         className="flex items-center gap-3 p-3 rounded-xl border border-transparent hover:border-[#E8E4FF] hover:bg-[#FAF9FF] transition-all group"
       >
         <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0", colors.bg)}>
@@ -54,7 +53,7 @@ export function DeckCard({ deck, compact = false }: DeckCardProps) {
 
   return (
     <Link
-      href={routes.decks + "/" + deck.id}
+      href={`/decks/${deck.id}`}
       className={cn(
         "block rounded-2xl p-5 border-2 transition-all hover:scale-[1.02] hover:shadow-sm active:scale-[0.99]",
         colors.bg, colors.border

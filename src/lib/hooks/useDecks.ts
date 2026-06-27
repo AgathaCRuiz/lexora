@@ -30,15 +30,17 @@ export function useDueCards(deckId: string) {
     queryKey: deckKeys.due(deckId),
     queryFn: () => decksApi.getDueCards(deckId),
     enabled: !!deckId,
-    staleTime: 0, // sempre fresco — depende do horário
+    staleTime: 0,
   })
 }
 
+// Hook para todos os cards de um deck (para a página de detalhes)
 export function useDeckCards(deckId: string) {
   return useQuery({
     queryKey: deckKeys.cards(deckId),
     queryFn: () => decksApi.getCards(deckId),
     enabled: !!deckId,
+    staleTime: 1000 * 30, // 30 segundos
   })
 }
 
@@ -47,7 +49,6 @@ export function useCreateDeck() {
   return useMutation({
     mutationFn: decksApi.create,
     onSuccess: (newDeck) => {
-      // Adiciona no cache sem refetch — UI atualiza instantaneamente
       queryClient.setQueryData<DeckResponse[]>(deckKeys.lists(), (old = []) => [newDeck, ...old])
     },
   })
